@@ -1,5 +1,13 @@
-# macOS
 .DS_Store
-
-# 插件运行时产物
-error.log
+.env
+server/cbh-config.php
+server/config.php
+server/storage/*
+!server/storage/.htaccess
+server/uploads/*
+!server/uploads/.htaccess
+!server/uploads/index.html
+**/error.log
+**/*.log
+dist/
+.test-runtime/

@@ -1,0 +1,42 @@
+# Production template: copy OUTSIDE the website root before configuring.
+# This only starts an EMPTY, independent MySQL instance. It does not migrate data.
+name: cbh2027-mysql84
+services:
+  db:
+    image: "${CBH_MYSQL_IMAGE:?Set the verified MySQL 8.4 patch tag or immutable digest}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CBH_MYSQL_PORT:-3307}:3306"
+    environment:
+      MYSQL_DATABASE: "${CBH_MYSQL_DATABASE:?Specify the application database name}"
+      MYSQL_USER: "${CBH_MYSQL_USER:?Specify a dedicated non-root application user}"
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app_password
+      TZ: Asia/Shanghai
+    secrets:
+      - mysql_root_password
+      - mysql_app_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "--host=127.0.0.1", "--protocol=tcp", "ping", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+secrets:
+  mysql_root_password:
+    file: ./secrets/mysql-root-password
+  mysql_app_password:
+    file: ./secrets/mysql-app-password
+volumes:
+  mysql-data:
+    # Deliberate external persistent volume: create by name only after approval.
+    # Never mount MySQL 5.7's data directory; docker compose down -v cannot delete this external volume.
+    external: true
+    name: cbh2027-mysql84-data

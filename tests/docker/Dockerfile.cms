@@ -1,0 +1,45 @@
+ARG PHP_VERSION=8.3
+FROM php:${PHP_VERSION}-cli
+
+# The official PHP 7.4 image is based on EOL Debian 11 (bullseye). Its final
+# repositories have moved to the Debian archive. Only the isolated legacy
+# test image uses expired archive metadata; apt package signatures remain checked.
+# Current supported PHP images keep their original distribution repositories.
+RUN if grep -q '^VERSION_CODENAME=bullseye$' /etc/os-release; then \
+        printf '%s\n' \
+            'deb [check-valid-until=no] https://archive.debian.org/debian bullseye main' \
+            'deb [check-valid-until=no] https://archive.debian.org/debian-security bullseye-security main' \
+            > /etc/apt/sources.list; \
+        rm -f /etc/apt/sources.list.d/debian.sources; \
+    fi \
+    && apt-get -o Acquire::Retries=3 update && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+        ca-certificates curl git python3 unzip libpng-dev libjpeg-dev libwebp-dev \
+        libonig-dev libcurl4-openssl-dev libsqlite3-dev libzip-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j2 gd mysqli mbstring curl zip \
+    && (php -m | grep -qx pdo_sqlite || docker-php-ext-install pdo_sqlite) \
+    && (php -m | grep -qx sqlite3 || docker-php-ext-install sqlite3) \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pinned official WP-CLI release, verified before execution.
+RUN curl -fsSL --retry 3 \
+        https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar \
+        -o /usr/local/bin/wp \
+    && echo 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c  /usr/local/bin/wp' | sha256sum -c - \
+    && chmod 755 /usr/local/bin/wp \
+    && useradd --create-home --shell /bin/bash cbh
+
+# WP-CLI decompresses the official WordPress archive in memory. This is only
+# the disposable CMS test image, and does not change production PHP settings.
+RUN printf 'memory_limit=512M\n' > /usr/local/etc/php/conf.d/cbh-cms-test.ini
+
+WORKDIR /opt/cbh-test
+COPY --chown=cbh:cbh blog-connectors/ blog-connectors/
+COPY --chown=cbh:cbh scripts/ scripts/
+COPY --chown=cbh:cbh tests/ tests/
+COPY --chown=cbh:cbh shared/ shared/
+COPY --chown=cbh:cbh server/ server/
+RUN mkdir -p .test-runtime && chown cbh:cbh .test-runtime
+USER cbh
+ENV HOME=/home/cbh
+RUN wp --info && php -v

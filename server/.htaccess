@@ -1,0 +1,29 @@
+# Chrison Blog Helper - 中央服务器 Apache 配置
+
+# 接口路径重写：/api/xxx → /index.php?r=api/xxx
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^api/(.*)$ index.php?r=api/$1 [QSA,L]
+</IfModule>
+
+# 日志/安装锁目录禁止 Web 访问
+<IfModule mod_rewrite.c>
+    RewriteRule ^storage/ - [F,L]
+</IfModule>
+
+# 保护敏感文件（Nginx 用户见 README.md 中的等价配置）
+<FilesMatch "^(cbh-config\.php|cbh-config\.example\.php|config\.php|config\.example\.php|core\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Do not expose internal modules or CLI tools.
+<IfModule mod_rewrite.c>
+    RewriteRule ^(?:src|bin|deploy)/ - [F,L]
+</IfModule>
+Options -Indexes

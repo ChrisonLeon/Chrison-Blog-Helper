@@ -1,0 +1,21 @@
+# Merge into an existing HTTPS server block; adjust root and php-fpm socket.
+# root /srv/chrison-blog-helper/server;
+location ~ ^/(?:src|bin|storage|deploy)(?:/|$) { deny all; }
+location ~ ^/(?:cbh-config|config)(?:\.example)?\.php$ { deny all; }
+location = /core.php { deny all; }
+location = /install.php { deny all; }
+location ~ "^/uploads/[0-9]{6}/[a-f0-9]{16}\.(?:jpg|jpeg|png|webp|gif)$" {
+    add_header X-Content-Type-Options nosniff;
+    try_files $uri =404;
+}
+location ~ ^/uploads/ { return 404; }
+location /api/ { rewrite ^/api/(.*)$ /index.php?r=api/$1 last; }
+location / { try_files $uri $uri/ /index.php?$query_string; }
+location ~ \.php$ {
+    try_files $uri =404;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_read_timeout 90s;
+    fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+}
+client_max_body_size 12m;

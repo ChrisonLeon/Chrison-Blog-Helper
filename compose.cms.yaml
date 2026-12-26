@@ -1,0 +1,29 @@
+# Isolated CMS fixtures. No host ports, host filesystem mounts, or production credentials.
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: cbh_wp_test
+      MARIADB_USER: cbh_wp_test
+      MARIADB_PASSWORD: isolated-test-password
+      MARIADB_ROOT_PASSWORD: isolated-root-test-password
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - fixture-db:/var/lib/mysql
+  test:
+    build:
+      context: .
+      dockerfile: tests/docker/Dockerfile.cms
+      args:
+        PHP_VERSION: "${PHP_VERSION:-8.3}"
+    environment:
+      WP_TEST_DB_NAME: cbh_wp_test
+      WP_TEST_DB_USER: cbh_wp_test
+      WP_TEST_DB_PASS: isolated-test-password
+      WP_TEST_DB_HOST: "db:3306"
+volumes:
+  fixture-db:

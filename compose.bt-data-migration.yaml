@@ -1,0 +1,40 @@
+# Disposable application-data-only rehearsal; no host ports, no production mounts.
+name: cbh2027-bt-data-migration
+x-db-common: &db-common
+  environment:
+    MYSQL_DATABASE: cbh_test
+    MYSQL_USER: cbh_test
+    MYSQL_PASSWORD: isolated-test-password
+    MYSQL_ROOT_PASSWORD: isolated-root-test-password
+  healthcheck:
+    test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+    interval: 4s
+    timeout: 10s
+    retries: 90
+services:
+  db57:
+    <<: *db-common
+    image: mysql:5.7.40
+    platform: linux/amd64
+    volumes: [db57-data:/var/lib/mysql]
+  db80:
+    <<: *db-common
+    image: mysql:8.0
+    volumes: [db80-data:/var/lib/mysql]
+  db84:
+    <<: *db-common
+    image: mysql:8.4
+    volumes: [db84-data:/var/lib/mysql]
+  central:
+    build:
+      context: .
+      dockerfile: tests/docker/Dockerfile.fpm
+      args:
+        PHP_VERSION: "8.4"
+    environment:
+      CBH_DB_CHAIN_FIXTURE: "1"
+      CBH_TEST_HTTP_PORT: "18082"
+volumes:
+  db57-data:
+  db80-data:
+  db84-data:

@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(error\.log|.*\.log)$">
+  Require all denied
+</FilesMatch>

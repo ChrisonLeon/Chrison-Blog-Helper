@@ -1,0 +1,8 @@
+.git
+.env
+server/cbh-config.php
+server/config.php
+server/storage/logs
+server/uploads/[0-9]*
+dist
+.test-runtime

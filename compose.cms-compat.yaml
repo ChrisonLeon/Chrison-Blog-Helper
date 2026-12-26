@@ -1,0 +1,12 @@
+# Only used by scripts/test-cms-docker.sh compat. Snapshot is read-only.
+services:
+  test:
+    environment:
+      CBH_TEST_COMPAT: "1"
+      CBH_TEST_TARGET: "${CBH_TEST_TARGET:-new}"
+      CBH_TEST_UPGRADE: "${CBH_TEST_UPGRADE:-0}"
+    volumes:
+      - type: bind
+        source: "${CBH_LEGACY_FIXTURE:?Prepare synthetic legacy source snapshot first}"
+        target: /legacy-compat
+        read_only: true
