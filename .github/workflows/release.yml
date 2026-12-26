@@ -1,19 +1,19 @@
-name: Release 2027.0.1
+name: Release 2027.0.2
 on:
   push:
-    tags: ['v2027.0.1']
+    tags: ['v2027.0.2']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: cbh-release-v2027.0.1
+  group: cbh-release-v2027.0.2
   cancel-in-progress: false
 jobs:
   preflight:
     runs-on: ubuntu-latest
     steps:
       - name: Require the approved release tag
-        run: test "$GITHUB_REF" = refs/tags/v2027.0.1
+        run: test "$GITHUB_REF" = refs/tags/v2027.0.2
   verify:
     needs: preflight
     uses: ./.github/workflows/ci.yml
@@ -39,7 +39,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2027.0.1
+      TAG: v2027.0.2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -56,8 +56,8 @@ jobs:
             exit 1
           fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "Chrison Blog Helper 2027 — 正式版" \
-            --notes-file docs/GITHUB-RELEASE-2027.0.1.md \
+            --title "Chrison Blog Helper 2027.0.2 — 中央后台维护版" \
+            --notes-file docs/GITHUB-RELEASE-2027.0.2.md \
             dist/public-build/*.zip dist/public-build/SHA256SUMS
           checkdir="$(mktemp -d)"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$checkdir"

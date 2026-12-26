@@ -1,7 +1,9 @@
 """Run against isolated Docker Compose only; no external network requests."""
 import base64, json, subprocess, urllib.request, urllib.parse, http.cookiejar, re, uuid, os, urllib.error
+from pathlib import Path
 from image_fixture import fixture_png, check_thumbnail
 from fixture_http import verified_base
+from admin_display import check_admin_display
 BASE = verified_base("web" if os.environ.get("COMPOSE_FILE") in
                      ("compose.bt-production.yaml", "compose.bt-staging.yaml") else "central")
 def dc(*args):
@@ -20,8 +22,11 @@ def check(route,data,code=0,fields=None,style=0):
     if fields is not None: assert set(res["data"])==set(fields),(route,res)
     print("PASS",route,code)
     return res.get("data",{})
+expected_version = re.search(r'define\("CBH_VERSION", "([^"]+)"\)', (Path(__file__).resolve().parents[2] / "server/core.php").read_text()).group(1)
 for i in range(3):
-    assert api("health",style=i,method="GET")["code"]==0
+    health = api("health",style=i,method="GET")
+    assert health["code"] == 0 and health["data"]["cbh_version"] == expected_version, health
+print("PASS all three health routes report source version", expected_version)
 check("login",{},4001)
 check("login",{"code":"local-fixture"},5000)  # no real WeChat credentials, no external request
 for i in range(3):
@@ -112,6 +117,7 @@ check_thumbnail(opener, url, uploaded["data"]["url"], (240,150))
 print("PASS image gallery, real JPEG thumbnail, administrator auth and safe paths")
 assert "fixture-secret" not in opener.open(url+"?page=users").read().decode()
 print("PASS dashboard totals, image index and secret redaction")
+check_admin_display(opener, url, fixture_sql, admin_post)
 
 assert "已暂停用户服务" in admin_post("user_control",openid=openid,mode="suspend")
 check("steps/last",{"token":token},403)

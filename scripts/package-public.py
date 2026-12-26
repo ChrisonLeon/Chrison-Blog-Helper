@@ -17,7 +17,7 @@ for line in manifest.read_text().splitlines():
 out=root/'dist'/'public-build'
 out.mkdir(parents=True,exist_ok=False)
 products={
-    'Chrison-Blog-Helper-Server-2027.0.1.zip':('server','server'),
+    'Chrison-Blog-Helper-Server-2027.0.2.zip':('server','server'),
     'BlogHelper-Typecho-2027.0.2.zip':('blog-connectors/typecho/BlogHelper','BlogHelper'),
     'BlogHelper-WordPress-2027.0.1.zip':('blog-connectors/wordpress/blog-helper','blog-helper'),
 }
@@ -35,7 +35,7 @@ for name,(src,prefix) in products.items():
         if n.startswith('server/deploy/secrets/'): continue
         files[n]=p.read_bytes()
     if prefix=='server':
-        for n in ('docs/API.md','docs/DEPLOYMENT.md','docs/PUBLIC-RELEASE-2027.0.1.md','docs/PUBLIC-COMPATIBILITY.md','CHANGELOG.md'):
+        for n in ('docs/API.md','docs/DEPLOYMENT.md','docs/PUBLIC-RELEASE-2027.0.2.md','docs/PUBLIC-COMPATIBILITY.md','CHANGELOG.md'):
             files[n]=(root/n).read_bytes()
     with ZipFile(out/name,'w',ZIP_DEFLATED,compresslevel=9) as z:
         for n,b in sorted(files.items()):

@@ -7,9 +7,9 @@ import json, shutil
 
 root = Path(__file__).resolve().parents[1]
 out = root / "dist" / "public-build"
-approval = json.loads((root / "docs/APPROVED-PACKAGE-CONTENTS-2027.0.1.json").read_text())
+approval = json.loads((root / "docs/APPROVED-PACKAGE-CONTENTS-2027.0.2.json").read_text())
 products = {
-    "Chrison-Blog-Helper-Server-2027.0.1.zip",
+    "Chrison-Blog-Helper-Server-2027.0.2.zip",
     "BlogHelper-Typecho-2027.0.2.zip",
     "BlogHelper-WordPress-2027.0.1.zip",
 }
